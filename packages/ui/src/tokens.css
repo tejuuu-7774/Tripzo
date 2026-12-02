@@ -1,0 +1,30 @@
+:root {
+  --font-display: "Avenir Next", "Segoe UI", sans-serif;
+  --font-body: "Avenir Next", "Segoe UI", sans-serif;
+  --coral: #ff5a5f;
+  --coral-strong: #e6444a;
+  --ink: #17182f;
+  --citrus: #c8f169;
+  --cream: #fff8f1;
+  --background: #fff8f1;
+  --surface: #ffffff;
+  --surface-strong: #fff1e7;
+  --foreground: #17182f;
+  --muted: #66657a;
+  --border: #e6ddd6;
+  --shadow: 0 24px 70px rgba(52, 32, 23, 0.12);
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 32px;
+}
+
+.dark {
+  --background: #17182f;
+  --surface: #25263d;
+  --surface-strong: #30314b;
+  --foreground: #fffaf4;
+  --muted: #b7b6c6;
+  --border: #3d3e57;
+  --coral-strong: #ff777b;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+}
