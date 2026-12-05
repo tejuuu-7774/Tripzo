@@ -1,0 +1,16 @@
+import { Module } from "@nestjs/common";
+import { ConfigModule } from "@nestjs/config";
+import { HealthModule } from "./health/health.module";
+import { validateEnvironment } from "./config/env";
+import { DatabaseModule } from "./database/database.module";
+import { RedisModule } from "./redis/redis.module";
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true, validate: validateEnvironment }),
+    DatabaseModule,
+    RedisModule,
+    HealthModule,
+  ],
+})
+export class AppModule {}
