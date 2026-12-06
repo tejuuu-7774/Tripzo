@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  TRAVELLER
+  ADMIN
+  PARTNER
+}
+
+enum BookingStatus {
+  DRAFT
+  PENDING_PAYMENT
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+  REFUNDED
+}
+
+enum InventoryType {
+  HOTEL_ROOM
+  FLIGHT_SEAT
+  EXPERIENCE_SLOT
+}
+
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  displayName String?
+  role UserRole @default(TRAVELLER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  trips Trip[]
+  bookings Booking[]
+  wishlistItems WishlistItem[]
+}
+
+model Destination {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  countryCode String
+  summary String
+  published Boolean @default(false)
+  hotels Hotel[]
+  experiences Experience[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Hotel {
+  id String @id @default(cuid())
+  destinationId String
+  destination Destination @relation(fields: [destinationId], references: [id])
+  slug String @unique
+  name String
+  description String
+  rooms RoomType[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([destinationId])
+}
+
+model RoomType {
+  id String @id @default(cuid())
+  hotelId String
+  hotel Hotel @relation(fields: [hotelId], references: [id])
+  name String
+  capacity Int
+  inventory Inventory[]
+
+  @@index([hotelId])
+}
+
+model Flight {
+  id String @id @default(cuid())
+  providerRef String @unique
+  origin String
+  destination String
+  departsAt DateTime
+  arrivesAt DateTime
+  inventory Inventory[]
+
+  @@index([origin, destination, departsAt])
+}
+
+model Experience {
+  id String @id @default(cuid())
+  destinationId String
+  destination Destination @relation(fields: [destinationId], references: [id])
+  slug String @unique
+  name String
+  inventory Inventory[]
+
+  @@index([destinationId])
+}
+
+model Inventory {
+  id String @id @default(cuid())
+  type InventoryType
+  date DateTime
+  capacity Int
+  remaining Int
+  priceMinor Int
+  currency String @default("INR")
+  roomTypeId String?
+  roomType RoomType? @relation(fields: [roomTypeId], references: [id])
+  flightId String?
+  flight Flight? @relation(fields: [flightId], references: [id])
+  experienceId String?
+  experience Experience? @relation(fields: [experienceId], references: [id])
+  bookingItems BookingItem[]
+
+  @@unique([type, date, roomTypeId, flightId, experienceId])
+  @@index([date, type])
+}
+
+model Booking {
+  id String @id @default(cuid())
+  reference String @unique
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  status BookingStatus @default(DRAFT)
+  totalMinor Int
+  currency String @default("INR")
+  providerRef String?
+  items BookingItem[]
+  transitions BookingTransition[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status])
+}
+
+model BookingItem {
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id])
+  inventoryId String
+  inventory Inventory @relation(fields: [inventoryId], references: [id])
+  quantity Int @default(1)
+  unitPriceMinor Int
+
+  @@index([bookingId])
+  @@index([inventoryId])
+}
+
+model BookingTransition {
+  id String @id @default(cuid())
+  bookingId String
+  booking Booking @relation(fields: [bookingId], references: [id])
+  fromStatus BookingStatus?
+  toStatus BookingStatus
+  actorId String?
+  reason String?
+  createdAt DateTime @default(now())
+
+  @@index([bookingId, createdAt])
+}
+
+model Trip {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  title String
+  startsOn DateTime?
+  endsOn DateTime?
+  itinerary Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, startsOn])
+}
+
+model WishlistItem {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields: [userId], references: [id])
+  entityType String
+  entityId String
+  createdAt DateTime @default(now())
+  @@unique([userId, entityType, entityId])
+}
