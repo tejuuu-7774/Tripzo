@@ -2,8 +2,9 @@
   "extends": "../../packages/typescript-config/base.json",
   "compilerOptions": {
     "target": "ES2023",
-    "module": "commonjs",
-    "moduleResolution": "node",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "rootDir": ".",
     "declaration": true,
     "sourceMap": true,
     "outDir": "./dist",

@@ -4,7 +4,7 @@
   "packageManager": "pnpm@11.25.0",
   "scripts": {
     "build": "turbo build",
-    "dev": "turbo dev",
+    "dev": "node --env-file=.env node_modules/turbo/bin/turbo dev",
     "lint": "turbo lint",
     "test": "turbo test",
     "typecheck": "turbo typecheck",
